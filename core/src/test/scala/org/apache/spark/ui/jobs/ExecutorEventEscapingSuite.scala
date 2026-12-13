@@ -74,6 +74,22 @@ class ExecutorEventEscapingSuite extends SparkFunSuite with MockitoSugar {
     checkEscaped(events.filter(_.contains("Reason:")).mkString)
   }
 
+  test("Expected executor removals get their own timeline class") {
+    Seq(
+      "Executor killed by driver." -> "'executor removed expected'",
+      "Executor decommission: spot instance interrupted" -> "'executor removed expected'",
+      "Container killed by YARN for exceeding memory limits." -> "'executor removed'"
+    ).foreach { case (reason, className) =>
+      val executors = Seq(executorWithRemoveReason(reason))
+      Seq(new AllJobsPage(newJobsTab(), mock[AppStatusStore]).makeExecutorEvent(executors),
+        new JobPage(newJobsTab(), mock[AppStatusStore]).makeExecutorEvent(executors)
+      ).foreach { events =>
+        val removed = events(1)
+        assert(removed.contains(s"'className': $className,"), s"$reason: $removed")
+      }
+    }
+  }
+
   test("AllJobsPage and JobPage escape the executor id in the timeline") {
     val executor = spy(executorWithRemoveReason("lost"))
     when(executor.id).thenReturn("exec'1<b>&\"")

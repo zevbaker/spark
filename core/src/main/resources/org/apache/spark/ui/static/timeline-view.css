@@ -40,6 +40,10 @@
   --spark-timeline-executor-added-selected-border: #184C66;
   --spark-timeline-executor-removed-selected-bg: #FF6680;
   --spark-timeline-executor-removed-selected-border: #661F2C;
+  --spark-timeline-executor-removed-expected-bg: #B7E4A8;
+  --spark-timeline-executor-removed-expected-border: #5CB85C;
+  --spark-timeline-executor-removed-expected-selected-bg: #5CB85C;
+  --spark-timeline-executor-removed-expected-selected-border: #2D5A2D;
   --spark-timeline-hover-bg: #D6FFE4;
   --spark-timeline-legend-text: #4D4D4D;
 }
@@ -68,6 +72,10 @@
   --spark-timeline-executor-added-selected-border: #1a3c4e;
   --spark-timeline-executor-removed-selected-bg: #cc334d;
   --spark-timeline-executor-removed-selected-border: #4a1520;
+  --spark-timeline-executor-removed-expected-bg: #2d5a2d;
+  --spark-timeline-executor-removed-expected-border: #5cb85c;
+  --spark-timeline-executor-removed-expected-selected-bg: #3e8e3e;
+  --spark-timeline-executor-removed-expected-selected-border: #1a3a1a;
   --spark-timeline-hover-bg: #1a4a2e;
   --spark-timeline-legend-text: #adb5bd;
 }
@@ -289,6 +297,22 @@ rect.getting-result-time-proportion {
 .legend-area rect.executor-removed-legend {
   fill: var(--spark-timeline-failed-bg);
   stroke: var(--spark-timeline-failed-border);
+}
+
+.vis-timeline .vis-item.executor.removed.expected {
+  background-color: var(--spark-timeline-executor-removed-expected-bg);
+  border-color: var(--spark-timeline-executor-removed-expected-border);
+}
+
+.vis-timeline .vis-item.executor.removed.expected.vis-selected {
+  background-color: var(--spark-timeline-executor-removed-expected-selected-bg);
+  border-color: var(--spark-timeline-executor-removed-expected-selected-border);
+  z-index: 2;
+}
+
+.legend-area rect.executor-removed-expected-legend {
+  fill: var(--spark-timeline-executor-removed-expected-bg);
+  stroke: var(--spark-timeline-executor-removed-expected-border);
 }
 
 tr.corresponding-item-hover > td, tr.corresponding-item-hover > th {

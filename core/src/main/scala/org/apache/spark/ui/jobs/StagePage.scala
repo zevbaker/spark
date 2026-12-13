@@ -26,7 +26,7 @@ import jakarta.servlet.http.HttpServletRequest
 import org.apache.commons.text.StringEscapeUtils
 
 import org.apache.spark.internal.config.UI._
-import org.apache.spark.scheduler.TaskLocality
+import org.apache.spark.scheduler.{ExecutorDecommission, ExecutorKilled, TaskLocality}
 import org.apache.spark.status._
 import org.apache.spark.status.api.v1._
 import org.apache.spark.ui._
@@ -465,6 +465,18 @@ private[ui] class StagePage(parent: StagesTab, store: AppStatusStore) extends We
 }
 
 private[spark] object ApiHelper {
+
+  /**
+   * Timeline CSS class for a removed executor. Removals the driver asked for (dynamic allocation
+   * scale-down, an explicit kill) and decommissions are expected, so they get their own class
+   * instead of the failure colors used for executors that were lost.
+   */
+  def executorRemovedClassName(removeReason: Option[String]): String = {
+    val expected = removeReason.exists { r =>
+      r == ExecutorKilled.message || r.startsWith(ExecutorDecommission.msgPrefix)
+    }
+    if (expected) "executor removed expected" else "executor removed"
+  }
 
   val HEADER_ID = "ID"
   val HEADER_TASK_INDEX = "Index"

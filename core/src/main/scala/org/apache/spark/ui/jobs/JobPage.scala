@@ -35,6 +35,8 @@ import org.apache.spark.ui._
 /** Page showing statistics and stage list for a given job */
 private[ui] class JobPage(parent: JobsTab, store: AppStatusStore) extends WebUIPage("job") {
 
+  import ApiHelper._
+
   private val TIMELINE_ENABLED = parent.conf.get(UI_TIMELINE_ENABLED)
   private val MAX_TIMELINE_STAGES = parent.conf.get(UI_TIMELINE_STAGES_MAXIMUM)
   private val MAX_TIMELINE_EXECUTORS = parent.conf.get(UI_TIMELINE_EXECUTORS_MAXIMUM)
@@ -53,13 +55,16 @@ private[ui] class JobPage(parent: JobsTab, store: AppStatusStore) extends WebUIP
     </svg></div>.toString.filter(_ != '\n')
 
   private val EXECUTORS_LEGEND =
-    <div class="legend-area"><svg width="150px" height="55px">
+    <div class="legend-area"><svg width="170px" height="80px">
       <rect class="executor-added-legend"
         x="5px" y="5px" width="20px" height="15px" rx="2px" ry="2px"></rect>
       <text x="35px" y="17px">Added</text>
       <rect class="executor-removed-legend"
         x="5px" y="30px" width="20px" height="15px" rx="2px" ry="2px"></rect>
-      <text x="35px" y="42px">Removed</text>
+      <text x="35px" y="42px">Removed (lost)</text>
+      <rect class="executor-removed-expected-legend"
+        x="5px" y="55px" width="20px" height="15px" rx="2px" ry="2px"></rect>
+      <text x="35px" y="67px">Removed (expected)</text>
     </svg></div>.toString.filter(_ != '\n')
 
   private def makeStageEvent(stageInfos: Seq[v1.StageData]): Seq[String] = {
@@ -131,7 +136,7 @@ private[ui] class JobPage(parent: JobsTab, store: AppStatusStore) extends WebUIP
         val removedEvent =
           s"""
              |{
-             |  'className': 'executor removed',
+             |  'className': '${executorRemovedClassName(e.removeReason)}',
              |  'group': 'executors',
              |  'start': new Date(${removeTime.getTime()}),
              |  'content': '<div class="executor-event-content"' +
